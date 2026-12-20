@@ -1,0 +1,95 @@
+{
+  "trips": 6427,
+  "removed_zero_duration": 6,
+  "train": 5142,
+  "test": 1285,
+  "suspicious_records": 77,
+  "model_all_trips": {
+    "coefficients_normal_equation": {
+      "intercept": 2.6939,
+      "distance (miles)": 2.1131,
+      "duration (minutes)": 0.2786
+    },
+    "coefficients_gradient_descent": {
+      "intercept": 2.6939,
+      "distance (miles)": 2.1131,
+      "duration (minutes)": 0.2786
+    },
+    "gradient_descent_steps": 317,
+    "sklearn_max_coefficient_difference": {
+      "normal_equation": 3.197442310920451e-14,
+      "gradient_descent": 1.0496793450442965e-05
+    },
+    "test_all_trips": {
+      "rmse": 3.987,
+      "mae": 0.9633,
+      "r2": 0.8685
+    },
+    "test_without_suspicious": {
+      "rmse": 1.4624,
+      "mae": 0.7153,
+      "r2": 0.9809
+    }
+  },
+  "model_without_suspicious": {
+    "coefficients_normal_equation": {
+      "intercept": 2.4241,
+      "distance (miles)": 2.1285,
+      "duration (minutes)": 0.2842
+    },
+    "gradient_descent_steps": 332,
+    "sklearn_max_coefficient_difference": {
+      "normal_equation": 1.5987211554602254e-14,
+      "gradient_descent": 7.298129116151131e-06
+    },
+    "test_without_suspicious": {
+      "rmse": 1.4693,
+      "mae": 0.6682,
+      "r2": 0.9808
+    },
+    "test_all_trips": {
+      "rmse": 4.0047,
+      "mae": 0.9168,
+      "r2": 0.8673
+    },
+    "mean_residual_15_miles_plus": -2.28
+  },
+  "experiment_jfk_flag": {
+    "coefficients": {
+      "intercept": 2.385,
+      "distance (miles)": 2.222,
+      "duration (minutes)": 0.2721,
+      "JFK trip (0/1)": -2.3607
+    },
+    "test_without_suspicious": {
+      "rmse": 1.5057,
+      "mae": 0.7287,
+      "r2": 0.9798
+    }
+  },
+  "learning_rates": {
+    "max_stable": 0.5483,
+    "runs": {
+      "0.01": {
+        "steps": 3040,
+        "converged": true,
+        "diverged": false
+      },
+      "0.1": {
+        "steps": 332,
+        "converged": true,
+        "diverged": false
+      },
+      "0.49": {
+        "steps": 68,
+        "converged": true,
+        "diverged": false
+      },
+      "0.58": {
+        "steps": 68,
+        "converged": false,
+        "diverged": true
+      }
+    }
+  }
+}

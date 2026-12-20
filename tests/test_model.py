@@ -94,3 +94,11 @@ def test_metrics():
     assert rmse(y, pred) == pytest.approx(np.sqrt(4 / 3))
     assert r2(y, y) == 1.0
     assert r2(y, np.full(3, 2.0)) == 0.0
+
+
+def test_normal_equation_survives_a_constant_feature():
+    X = np.column_stack([np.arange(10.0), np.zeros(10)])  # second feature never changes
+    y = 1 + 2 * X[:, 0]
+    theta = normal_equation(add_intercept(X), y)
+    np.testing.assert_allclose(add_intercept(X) @ theta, y, atol=1e-9)
+    assert theta[2] == pytest.approx(0, abs=1e-9)

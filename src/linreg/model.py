@@ -47,7 +47,15 @@ def gradient(X1: np.ndarray, y: np.ndarray, theta: np.ndarray) -> np.ndarray:
 
 
 def normal_equation(X1: np.ndarray, y: np.ndarray) -> np.ndarray:
-    return np.linalg.solve(X1.T @ X1, X1.T @ y)
+    """Solve (X1ᵀ X1) theta = X1ᵀ y.
+
+    If a feature never changes (say, a JFK flag in a sample with no JFK trips), X1ᵀ X1 is singular
+    and has no unique solution. Then least squares picks the smallest-norm theta that fits best.
+    """
+    try:
+        return np.linalg.solve(X1.T @ X1, X1.T @ y)
+    except np.linalg.LinAlgError:
+        return np.linalg.lstsq(X1, y, rcond=None)[0]
 
 
 @dataclass
