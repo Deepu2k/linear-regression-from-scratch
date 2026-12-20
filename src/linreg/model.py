@@ -107,3 +107,27 @@ def unscale(theta_std: np.ndarray, scaler: Standardizer) -> np.ndarray:
 def predict(X: np.ndarray, theta: np.ndarray) -> np.ndarray:
     """Predict with coefficients in real units: theta[0] is the intercept."""
     return add_intercept(X) @ theta
+
+
+@dataclass
+class Fit:
+    """Both methods fitted on the same training data. Coefficients are in real units."""
+
+    theta_normal: np.ndarray
+    theta_gd: np.ndarray
+    gd: GDResult
+    scaler: Standardizer
+    max_learning_rate: float
+
+
+def fit(X_train: np.ndarray, y_train: np.ndarray, learning_rate: float = 0.1) -> Fit:
+    scaler = Standardizer().fit(X_train)
+    Z1 = add_intercept(scaler.transform(X_train))
+    gd = gradient_descent(Z1, y_train, learning_rate=learning_rate)
+    return Fit(
+        theta_normal=unscale(normal_equation(Z1, y_train), scaler),
+        theta_gd=unscale(gd.theta, scaler),
+        gd=gd,
+        scaler=scaler,
+        max_learning_rate=max_stable_learning_rate(Z1),
+    )
