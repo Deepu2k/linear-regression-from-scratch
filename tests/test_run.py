@@ -50,6 +50,11 @@ def test_full_run(trips_csv, tmp_path):
     assert results["learning_rates"]["runs"][str(max(map(float, results["learning_rates"]["runs"])))][
         "diverged"
     ]
+    rule = results["model_with_flat_fare_rule"]
+    assert (
+        rule["jfk_manhattan_trips"] == 0
+    )  # the synthetic trips never go to JFK, so the rule changes nothing
+    assert rule["test_without_suspicious"] == clean["test_without_suspicious"]
     assert json.loads((out / "results.json").read_text()) == results
     assert (out / "worst_errors.md").read_text().count("0 miles recorded") >= 1
     assert sorted(p.name for p in (out / "plots").iterdir()) == [

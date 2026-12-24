@@ -14,6 +14,7 @@ from linreg.data import (
     download,
     drop_impossible,
     feature_matrix,
+    jfk_manhattan,
     load_trips,
     train_test_split,
 )
@@ -21,6 +22,7 @@ from linreg.errors import suspicious, to_markdown, worst_errors
 from linreg.metrics import summary
 from linreg.model import add_intercept, fit, gradient_descent, mse, normal_equation, predict
 from linreg.plots import loss_curves, predicted_vs_actual, residuals
+from linreg.rules import apply_flat_fare
 
 LEARNING_RATE = 0.1
 
@@ -65,6 +67,13 @@ def main(argv: list[str] | None = None) -> dict:
     misses2 = worst_errors(trips, clean_test, pred2_clean, k=10)
     resid2 = y[clean_test] - pred2_clean
 
+    # Model 2 plus the flat-fare rule: $52 for trips between JFK and Manhattan.
+    flat = jfk_manhattan(trips)
+    pred_rule = apply_flat_fare(pred2_clean, flat[clean_test])
+    resid_rule = y[clean_test] - pred_rule
+    long_trips = trips.distance[clean_test] >= 15
+    misses_rule = worst_errors(trips, clean_test, pred_rule, k=10)
+
     # Experiment: does a JFK flag fix the flat-fare misses?
     Xj = feature_matrix(trips, jfk=True)
     fj = fit(Xj[clean_train], y[clean_train], LEARNING_RATE)
@@ -105,6 +114,13 @@ def main(argv: list[str] | None = None) -> dict:
             "test_all_trips": _round(summary(y[test], predict(X[test], f2.theta_normal))),
             "mean_residual_15_miles_plus": round(float(resid2[trips.distance[clean_test] >= 15].mean()), 2),
         },
+        "model_with_flat_fare_rule": {
+            "jfk_manhattan_trips": int(flat.sum()),
+            "share_charged_exactly_52": round(float(np.mean(y[flat] == 52.0)), 4) if flat.any() else None,
+            "test_trips_changed": int(flat[clean_test].sum()),
+            "test_without_suspicious": _round(summary(y[clean_test], pred_rule)),
+            "mean_residual_15_miles_plus": round(float(resid_rule[long_trips].mean()), 2),
+        },
         "experiment_jfk_flag": {
             "coefficients": _coefs(fj.theta_normal, FEATURES_WITH_JFK),
             "test_without_suspicious": _round(summary(y[clean_test], predj_clean)),
@@ -123,6 +139,8 @@ def main(argv: list[str] | None = None) -> dict:
         + to_markdown(misses1)
         + "\n\n## Model trained without the 0-mile and under-a-minute records (evaluated on real rides)\n\n"
         + to_markdown(misses2)
+        + "\n\n## Same model plus the JFK-Manhattan flat-fare rule (evaluated on real rides)\n\n"
+        + to_markdown(misses_rule)
         + "\n"
     )
     loss_curves(runs, best, limit, out / "plots" / "loss_curve.png")
@@ -136,6 +154,8 @@ def main(argv: list[str] | None = None) -> dict:
     print(f"fare ≈ ${b:.2f} + ${per_mile:.2f}/mile + ${per_min:.2f}/minute")
     print(f"test RMSE: ${m1['test_all_trips']['rmse']:.2f} on every trip, "
           f"${m2['test_without_suspicious']['rmse']:.2f} on real rides")  # fmt: skip
+    rule_rmse = results["model_with_flat_fare_rule"]["test_without_suspicious"]["rmse"]
+    print(f"with the JFK flat-fare rule: ${rule_rmse:.2f} on real rides")
     print(f"wrote results.json, worst_errors.md and 3 plots to {out}")
     return results
 

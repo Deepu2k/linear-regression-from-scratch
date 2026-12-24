@@ -54,6 +54,17 @@
     },
     "mean_residual_15_miles_plus": -2.28
   },
+  "model_with_flat_fare_rule": {
+    "jfk_manhattan_trips": 110,
+    "share_charged_exactly_52": 1.0,
+    "test_trips_changed": 21,
+    "test_without_suspicious": {
+      "rmse": 1.1199,
+      "mae": 0.5805,
+      "r2": 0.9888
+    },
+    "mean_residual_15_miles_plus": -0.37
+  },
   "experiment_jfk_flag": {
     "coefficients": {
       "intercept": 2.385,
