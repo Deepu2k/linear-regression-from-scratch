@@ -99,6 +99,21 @@ fixed amount, but a flat fare *replaces* the meter. A straight line has no way t
 trips, ignore distance". You'd need a separate rule for airport trips, or a model that can learn
 interactions.
 
+**So I added the rule.** All 110 trips between JFK and Manhattan in the data cost exactly $52, no
+exceptions, so for those trips the prediction is now $52 instead of whatever the line says
+(`src/linreg/rules.py`). Everything else still comes from the straight line.
+
+| | typical miss (MAE) | RMSE | R² | average miss on 15+ mile trips |
+| --- | ---: | ---: | ---: | ---: |
+| straight line only | $0.67 | $1.47 | 0.981 | −$2.28 |
+| straight line + JFK rule | $0.58 | $1.12 | 0.989 | −$0.37 |
+
+The rule changed only 21 of the 1,269 test trips, but those were among the biggest misses, so the
+RMSE dropped by almost a quarter. The long-trip lean in the residuals mostly disappears too, which
+confirms that was the flat fare and not something else. The worst misses now are ordinary trips
+that cost more or less than the meter formula suggests, like a $35 ride to LaGuardia that the model
+priced at $18.
+
 ## In one paragraph
 
 The loss curve says gradient descent is doing its job: with a sensible learning rate it walks
@@ -106,4 +121,5 @@ steadily down to the same answer the normal equation gets in one step, and too l
 rate makes it blow up, exactly where the math says it should. The residuals say the straight line
 is a good description of how taxi fares work, a base fare plus a price per mile and per minute, as
 long as the trip was actually metered. The big errors came from records that can't be real rides,
-and the remaining pattern comes from flat fares, which a straight line can't represent.
+and the remaining pattern came from JFK's flat fare, which a straight line can't represent. One
+simple rule on top of the line fixed most of that.

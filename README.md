@@ -11,7 +11,8 @@ The data is 6,427 real trips from March 2019. The model learned:
 > **fare ≈ $2.42 + $2.13 per mile + $0.28 per minute**
 
 That's close to the real 2019 meter ($2.50 to start, $2.50 a mile, 50 cents a minute in slow
-traffic). On trips it hadn't seen, it's off by 67 cents on a typical ride.
+traffic). On trips it hadn't seen, it's off by 67 cents on a typical ride, and 58 cents once a simple rule
+handles JFK's flat fare.
 
 The interesting part is where it goes wrong. What the loss curve and the residuals told me is in
 **[RESULTS.md](RESULTS.md)**.
@@ -37,7 +38,7 @@ It downloads the trips (and checks it's the exact file I used), fits everything,
 The notebook [`notebooks/walkthrough.ipynb`](notebooks/walkthrough.ipynb) goes through the same
 steps with the output showing.
 
-Tests (22, about a second):
+Tests (27, about a second):
 
 ```bash
 pytest
@@ -75,6 +76,7 @@ scikit-learn is only a development dependency, used to check my answer, never to
 | --- | ---: | ---: | ---: |
 | Trained on every trip, tested on every trip | $3.99 | $0.96 | 0.869 |
 | Trained without broken records, tested on real rides | $1.47 | $0.67 | 0.981 |
+| Same, plus the JFK flat-fare rule | $1.12 | $0.58 | 0.989 |
 
 1. **The worst errors were broken records.** $52 and $80 fares for zero miles in under a minute.
    77 trips (1.2%) look like that, and they caused most of the error.
@@ -82,6 +84,8 @@ scikit-learn is only a development dependency, used to check my answer, never to
    $52 flat fare.
 3. **A JFK yes/no column doesn't fix it.** A flat fare replaces the meter instead of adding to it,
    and a straight line can't say "ignore distance here".
+4. **A rule does.** All 110 JFK–Manhattan trips cost exactly $52, so those get $52 and everything
+   else gets the line. RMSE drops from $1.47 to $1.12, and the long-trip lean mostly goes away.
 
 The details, with charts, are in [RESULTS.md](RESULTS.md).
 
@@ -93,6 +97,7 @@ src/linreg/
   model.py     normal equation, gradient descent, standardizing
   metrics.py   RMSE, MAE, R²
   errors.py    the worst misses and their likely reasons
+  rules.py     the JFK flat-fare rule applied on top of the line
   compare.py   checking against scikit-learn
   plots.py     the charts
   __main__.py  python -m linreg

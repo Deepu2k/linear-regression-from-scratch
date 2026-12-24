@@ -126,7 +126,25 @@ cells = [
     md(
         "Hardly. A flag can only add a fixed amount on top of the per-mile price, but a flat fare replaces "
         "the meter: $52 for 15 miles or for 28. A straight line can't express \"ignore distance for these "
-        'trips". That would take a separate rule or a different kind of model.\n\n'
+        'trips". That would take a separate rule or a different kind of model.'
+    ),
+    md("## 9. A rule instead of a feature"),
+    code(
+        "from linreg.data import jfk_manhattan\n"
+        "from linreg.rules import apply_flat_fare\n\n"
+        "flat = jfk_manhattan(trips)\n"
+        "print(f'{flat.sum()} trips between JFK and Manhattan; share charged exactly $52: '\n"
+        "      f'{np.mean(y[flat] == 52):.0%}')\n"
+        "with_rule = apply_flat_fare(pred2, flat[clean_test])\n"
+        "scores = summary(y[clean_test], with_rule)\n"
+        "print('real rides in the test set, with the rule:', {k: round(v, 3) for k, v in scores.items()})\n"
+        "long = trips.distance[clean_test] >= 15\n"
+        "print(f'average miss on 15+ mile trips: {res[long].mean():+.2f} before, '\n"
+        "      f'{(y[clean_test] - with_rule)[long].mean():+.2f} with the rule')"
+    ),
+    md(
+        "Every JFK–Manhattan trip cost exactly $52, so the rule is exact. It changes only a few test "
+        "trips, but they were among the worst misses.\n\n"
         "What the loss curve and residuals are telling me, in plain words: [RESULTS.md](../RESULTS.md)."
     ),
 ]
