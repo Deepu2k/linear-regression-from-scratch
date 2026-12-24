@@ -44,6 +44,8 @@ class Trips:
     pickup_zone: list[str]
     dropoff_zone: list[str]
     pickup: list[str]
+    pickup_borough: list[str]
+    dropoff_borough: list[str]
 
     def __len__(self) -> int:
         return len(self.fare)
@@ -57,6 +59,8 @@ class Trips:
             [self.pickup_zone[i] for i in idx],
             [self.dropoff_zone[i] for i in idx],
             [self.pickup[i] for i in idx],
+            [self.pickup_borough[i] for i in idx],
+            [self.dropoff_borough[i] for i in idx],
         )
 
 
@@ -74,6 +78,8 @@ def load_trips(path: Path) -> Trips:
         pickup_zone=[r["pickup_zone"] for r in rows],
         dropoff_zone=[r["dropoff_zone"] for r in rows],
         pickup=[r["pickup"] for r in rows],
+        pickup_borough=[r["pickup_borough"] for r in rows],
+        dropoff_borough=[r["dropoff_borough"] for r in rows],
     )
 
 
@@ -86,6 +92,26 @@ def drop_impossible(trips: Trips) -> tuple[Trips, int]:
 
 def is_jfk_trip(pickup_zone: str, dropoff_zone: str) -> bool:
     return "JFK Airport" in (pickup_zone, dropoff_zone)
+
+
+def jfk_manhattan(trips: Trips) -> np.ndarray:
+    """True for trips between JFK Airport and Manhattan, in either direction.
+
+    These have a flat fare ($52 in 2019) instead of the meter, so the distance-and-time formula
+    doesn't apply to them.
+    """
+    return np.array(
+        [
+            (pz == "JFK Airport" and db == "Manhattan") or (dz == "JFK Airport" and pb == "Manhattan")
+            for pz, dz, pb, db in zip(
+                trips.pickup_zone,
+                trips.dropoff_zone,
+                trips.pickup_borough,
+                trips.dropoff_borough,
+                strict=True,
+            )
+        ]
+    )
 
 
 FEATURES = ["distance (miles)", "duration (minutes)"]

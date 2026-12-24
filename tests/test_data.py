@@ -3,7 +3,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from linreg.data import drop_impossible, feature_matrix, is_jfk_trip, load_trips, train_test_split
+from linreg.data import (
+    drop_impossible,
+    feature_matrix,
+    is_jfk_trip,
+    jfk_manhattan,
+    load_trips,
+    train_test_split,
+)
 
 SAMPLE = Path(__file__).parent / "fixtures" / "trips_sample.csv"
 
@@ -52,3 +59,14 @@ def test_split_is_reproducible_and_disjoint():
     assert set(train).isdisjoint(test)
     assert set(train) | set(test) == set(range(100))
     np.testing.assert_array_equal(train, train_test_split(100, 0.2, seed=7)[0])
+
+
+def test_jfk_manhattan(trips):
+    # row 3: JFK Airport -> Midtown Center (Manhattan); row 5: Midtown East (Manhattan) -> JFK Airport
+    assert jfk_manhattan(trips).tolist() == [False, False, True, False, True]
+
+
+def test_boroughs_survive_subset(trips):
+    kept, _ = drop_impossible(trips)
+    assert kept.dropoff_borough == ["Manhattan", "Manhattan", "Manhattan", "Queens"]
+    assert jfk_manhattan(kept).tolist() == [False, False, True, True]
