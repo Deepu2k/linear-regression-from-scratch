@@ -57,7 +57,11 @@ def test_full_run(trips_csv, tmp_path):
     assert rule["test_without_suspicious"] == clean["test_without_suspicious"]
     assert json.loads((out / "results.json").read_text()) == results
     assert (out / "worst_errors.md").read_text().count("0 miles recorded") >= 1
+    curve = results["learning_curve"]
+    assert curve[0]["n"] == 3 and curve[0]["train_mae"] == 0
+    assert curve[-1]["n"] == results["train"] - 5  # every clean training trip (5 broken ones left out)
     assert sorted(p.name for p in (out / "plots").iterdir()) == [
+        "learning_curve.png",
         "loss_curve.png",
         "predicted_vs_actual.png",
         "residuals.png",

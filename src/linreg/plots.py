@@ -108,3 +108,35 @@ def residuals(distance, residual, path: Path) -> Path:
     fig.savefig(path)
     plt.close(fig)
     return path
+
+
+def learning_curve_plot(points, path: Path) -> Path:
+    """Training and test error against the number of training trips (log scale)."""
+    n = np.array([p.n for p in points])
+    fig, ax = plt.subplots(figsize=(8, 4.6), dpi=150)
+    ax.fill_between(
+        n, [p.test_mae_p10 for p in points], [p.test_mae_p90 for p in points], color=BLUE, alpha=0.12,
+        linewidth=0, label="test error, 10th–90th percentile of random draws",
+    )  # fmt: skip
+    ax.plot(n, [p.test_mae for p in points], color=BLUE, linewidth=2, marker="o", markersize=4,
+            label="test error (trips it never saw)")  # fmt: skip
+    ax.plot(n, [p.train_mae for p in points], color=ORANGE, linewidth=2, marker="o", markersize=4,
+            label="training error (trips it learned from)")  # fmt: skip
+    ax.set_xscale("log")
+    ticks = [t for t in (3, 10, 30, 100, 300, 1000, 3000) if n[0] <= t < n[-1]] + [int(n[-1])]
+    ax.set_xticks(ticks, [f"{t:,}" for t in ticks])
+    ax.minorticks_off()
+    ax.set_ylim(0, max(1.6, max(p.test_mae_p90 for p in points[1:]) * 1.1))
+    ax.set_xlabel("number of training trips (log scale)", fontsize=8, color=MUTED)
+    ax.set_ylabel("typical miss, MAE ($)", fontsize=8, color=MUTED)
+    ax.annotate(
+        f"{n[0]} trips: fits them perfectly,\nbut misses new ones", xy=(n[0], points[0].train_mae),
+        xytext=(n[0] * 1.6, 1.25), fontsize=8, color=INK,
+        arrowprops={"arrowstyle": "->", "color": MUTED, "linewidth": 0.8},
+    )  # fmt: skip
+    ax.legend(fontsize=8, frameon=False, loc="upper right")
+    _style(ax, "Learning curve: more data stops helping early", "Median of 30 random draws per size")
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return path

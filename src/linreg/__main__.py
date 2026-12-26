@@ -19,12 +19,14 @@ from linreg.data import (
     train_test_split,
 )
 from linreg.errors import suspicious, to_markdown, worst_errors
+from linreg.learning import learning_curve
 from linreg.metrics import summary
 from linreg.model import add_intercept, fit, gradient_descent, mse, normal_equation, predict
-from linreg.plots import loss_curves, predicted_vs_actual, residuals
+from linreg.plots import learning_curve_plot, loss_curves, predicted_vs_actual, residuals
 from linreg.rules import apply_flat_fare
 
 LEARNING_RATE = 0.1
+CURVE_SIZES = [3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000]
 
 
 def _coefs(theta: np.ndarray, names: list[str]) -> dict[str, float]:
@@ -74,6 +76,10 @@ def main(argv: list[str] | None = None) -> dict:
     long_trips = trips.distance[clean_test] >= 15
     misses_rule = worst_errors(trips, clean_test, pred_rule, k=10)
 
+    # Learning curve for the final model (line + flat-fare rule): how much data does it need?
+    sizes = [n for n in CURVE_SIZES if n < len(clean_train)] + [len(clean_train)]
+    curve = learning_curve(X, y, clean_train, clean_test, sizes, flat=flat)
+
     # Experiment: does a JFK flag fix the flat-fare misses?
     Xj = feature_matrix(trips, jfk=True)
     fj = fit(Xj[clean_train], y[clean_train], LEARNING_RATE)
@@ -121,6 +127,7 @@ def main(argv: list[str] | None = None) -> dict:
             "test_without_suspicious": _round(summary(y[clean_test], pred_rule)),
             "mean_residual_15_miles_plus": round(float(resid_rule[long_trips].mean()), 2),
         },
+        "learning_curve": [p.as_dict() for p in curve],
         "experiment_jfk_flag": {
             "coefficients": _coefs(fj.theta_normal, FEATURES_WITH_JFK),
             "test_without_suspicious": _round(summary(y[clean_test], predj_clean)),
@@ -148,6 +155,7 @@ def main(argv: list[str] | None = None) -> dict:
         y[test], pred1, flagged[test], out / "plots" / "predicted_vs_actual.png", "Predicted vs actual fare"
     )
     residuals(trips.distance[clean_test], resid2, out / "plots" / "residuals.png")
+    learning_curve_plot(curve, out / "plots" / "learning_curve.png")
 
     m1, m2 = results["model_all_trips"], results["model_without_suspicious"]
     b, per_mile, per_min = f2.theta_normal
@@ -156,7 +164,7 @@ def main(argv: list[str] | None = None) -> dict:
           f"${m2['test_without_suspicious']['rmse']:.2f} on real rides")  # fmt: skip
     rule_rmse = results["model_with_flat_fare_rule"]["test_without_suspicious"]["rmse"]
     print(f"with the JFK flat-fare rule: ${rule_rmse:.2f} on real rides")
-    print(f"wrote results.json, worst_errors.md and 3 plots to {out}")
+    print(f"wrote results.json, worst_errors.md and 4 plots to {out}")
     return results
 
 

@@ -65,6 +65,107 @@
     },
     "mean_residual_15_miles_plus": -0.37
   },
+  "learning_curve": [
+    {
+      "n": 3,
+      "train_mae": 0.0,
+      "test_mae": 1.1079,
+      "test_mae_p10": 0.626,
+      "test_mae_p90": 6.4021,
+      "train_rmse": 0.0,
+      "test_rmse": 2.0746
+    },
+    {
+      "n": 5,
+      "train_mae": 0.1851,
+      "test_mae": 0.7752,
+      "test_mae_p10": 0.5311,
+      "test_mae_p90": 1.9598,
+      "train_rmse": 0.2307,
+      "test_rmse": 1.4136
+    },
+    {
+      "n": 10,
+      "train_mae": 0.2788,
+      "test_mae": 0.5493,
+      "test_mae_p10": 0.4712,
+      "test_mae_p90": 0.8027,
+      "train_rmse": 0.3347,
+      "test_rmse": 1.2259
+    },
+    {
+      "n": 20,
+      "train_mae": 0.386,
+      "test_mae": 0.5242,
+      "test_mae_p10": 0.4766,
+      "test_mae_p90": 1.1532,
+      "train_rmse": 0.5158,
+      "test_rmse": 1.1574
+    },
+    {
+      "n": 50,
+      "train_mae": 0.4702,
+      "test_mae": 0.5183,
+      "test_mae_p10": 0.4684,
+      "test_mae_p90": 1.2766,
+      "train_rmse": 0.7483,
+      "test_rmse": 1.103
+    },
+    {
+      "n": 100,
+      "train_mae": 0.6627,
+      "test_mae": 0.6308,
+      "test_mae_p10": 0.4723,
+      "test_mae_p90": 0.9001,
+      "train_rmse": 1.2568,
+      "test_rmse": 1.1795
+    },
+    {
+      "n": 200,
+      "train_mae": 0.7018,
+      "test_mae": 0.6397,
+      "test_mae_p10": 0.4737,
+      "test_mae_p90": 0.965,
+      "train_rmse": 1.6844,
+      "test_rmse": 1.2045
+    },
+    {
+      "n": 500,
+      "train_mae": 0.7546,
+      "test_mae": 0.6263,
+      "test_mae_p10": 0.5025,
+      "test_mae_p90": 0.7806,
+      "train_rmse": 2.535,
+      "test_rmse": 1.1594
+    },
+    {
+      "n": 1000,
+      "train_mae": 0.726,
+      "test_mae": 0.6103,
+      "test_mae_p10": 0.5107,
+      "test_mae_p90": 0.7645,
+      "train_rmse": 2.4359,
+      "test_rmse": 1.1561
+    },
+    {
+      "n": 2000,
+      "train_mae": 0.6866,
+      "test_mae": 0.5875,
+      "test_mae_p10": 0.5046,
+      "test_mae_p90": 0.6847,
+      "train_rmse": 2.5054,
+      "test_rmse": 1.1288
+    },
+    {
+      "n": 5081,
+      "train_mae": 0.6807,
+      "test_mae": 0.5805,
+      "test_mae_p10": 0.5805,
+      "test_mae_p90": 0.5805,
+      "train_rmse": 2.477,
+      "test_rmse": 1.1199
+    }
+  ],
   "experiment_jfk_flag": {
     "coefficients": {
       "intercept": 2.385,
