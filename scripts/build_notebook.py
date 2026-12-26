@@ -144,7 +144,22 @@ cells = [
     ),
     md(
         "Every JFK–Manhattan trip cost exactly $52, so the rule is exact. It changes only a few test "
-        "trips, but they were among the worst misses.\n\n"
+        "trips, but they were among the worst misses."
+    ),
+    md("## 10. How much data does it need?"),
+    code(
+        "from linreg.learning import learning_curve\n\n"
+        "sizes = [3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, len(clean_train)]\n"
+        "curve = learning_curve(X, y, clean_train, clean_test, sizes, flat=flat)\n"
+        "for p in curve:\n"
+        "    print(f'{p.n:5,} trips: training MAE ${p.train_mae:.2f}, test MAE ${p.test_mae:.2f} '\n"
+        "          f'(test, 10th-90th percentile: ${p.test_mae_p10:.2f}-${p.test_mae_p90:.2f})')\n"
+        "path = plots.learning_curve_plot(curve, ROOT / 'outputs' / 'plots' / 'learning_curve.png')\n"
+        "display(Image(filename=str(path), width=720))"
+    ),
+    md(
+        "Three trips get memorized (zero training error, large test error). By 50 to 100 trips the "
+        "curves meet, and after that more data barely helps: the straight line has learned all it can.\n\n"
         "What the loss curve and residuals are telling me, in plain words: [RESULTS.md](../RESULTS.md)."
     ),
 ]

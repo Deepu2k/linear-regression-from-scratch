@@ -114,6 +114,39 @@ confirms that was the flat fare and not something else. The worst misses now are
 that cost more or less than the meter formula suggests, like a $35 ride to LaGuardia that the model
 priced at $18.
 
+## The learning curve
+
+![Learning curve](outputs/plots/learning_curve.png)
+
+To see how much data this model actually needs, I trained it on random handfuls of trips, from 3
+up to all 5,081 real rides in the training set, 30 different random draws for each size. For each
+one I measured the typical miss (MAE) on the trips it learned from and on the 1,269 test trips it
+never saw.
+
+What it tells me:
+
+- **With 3 trips it memorizes instead of learning.** The model has exactly 3 numbers to learn, so
+  it can fit 3 trips perfectly: training error $0.00. But on new trips the typical miss is $1.11,
+  and one random draw in ten misses by $6.40 or more, depending on which 3 trips it happened to
+  get. That gap between "perfect on what it saw" and "bad on anything new" is overfitting.
+- **By 50 to 100 trips, the two curves meet.** From there on, training and test error stay around
+  50 to 75 cents, and the spread between lucky and unlucky draws narrows (50 to 68 cents at 2,000
+  trips).
+- **More data stops helping early.** All 5,081 trips give a typical miss of 58 cents, about the same
+  as 50 trips. When both curves are flat and close together, the model is limited by its shape, not
+  by the amount of data: a straight line with three numbers has learned all it can. The way to do
+  better is a better model or better features. The JFK rule, one line of logic, improved RMSE more
+  than going from 100 trips to 5,000 did.
+
+Two things that look odd at first:
+
+- **Training error ends up slightly above test error** ($0.68 vs $0.58). That's not a bug. The
+  training trips happen to include 25 rides the model misses by more than $10 (up to $68), and the
+  test trips include fewer of those. With only three numbers to learn there's nothing to overfit,
+  so the two sets are just different samples of the same messy reality.
+- **I used MAE here, not RMSE.** RMSE jumps whenever a random draw happens to include one of those
+  odd $68 fares, which hides the pattern. MAE shows the typical trip.
+
 ## In one paragraph
 
 The loss curve says gradient descent is doing its job: with a sensible learning rate it walks
@@ -122,4 +155,5 @@ rate makes it blow up, exactly where the math says it should. The residuals say 
 is a good description of how taxi fares work, a base fare plus a price per mile and per minute, as
 long as the trip was actually metered. The big errors came from records that can't be real rides,
 and the remaining pattern came from JFK's flat fare, which a straight line can't represent. One
-simple rule on top of the line fixed most of that.
+simple rule on top of the line fixed most of that. And the learning curve says more data wouldn't
+help much: after about 100 trips, the line has learned everything three numbers can hold.

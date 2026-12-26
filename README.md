@@ -33,12 +33,12 @@ It downloads the trips (and checks it's the exact file I used), fits everything,
 
 - `results.json`: coefficients, test scores, and the comparison with scikit-learn
 - `worst_errors.md`: the ten biggest misses, each with a likely reason
-- `plots/`: the loss curve, predicted vs actual, and residuals
+- `plots/`: the loss curve, predicted vs actual, residuals, and the learning curve
 
 The notebook [`notebooks/walkthrough.ipynb`](notebooks/walkthrough.ipynb) goes through the same
 steps with the output showing.
 
-Tests (27, about a second):
+Tests (32, about two seconds):
 
 ```bash
 pytest
@@ -86,6 +86,8 @@ scikit-learn is only a development dependency, used to check my answer, never to
    and a straight line can't say "ignore distance here".
 4. **A rule does.** All 110 JFK–Manhattan trips cost exactly $52, so those get $52 and everything
    else gets the line. RMSE drops from $1.47 to $1.12, and the long-trip lean mostly goes away.
+5. **More data wouldn't help much.** The learning curve shows training and test error meeting at
+   around 50–100 trips. After that, the line has learned all three numbers can hold.
 
 The details, with charts, are in [RESULTS.md](RESULTS.md).
 
@@ -98,6 +100,7 @@ src/linreg/
   metrics.py   RMSE, MAE, R²
   errors.py    the worst misses and their likely reasons
   rules.py     the JFK flat-fare rule applied on top of the line
+  learning.py  the learning curve
   compare.py   checking against scikit-learn
   plots.py     the charts
   __main__.py  python -m linreg
