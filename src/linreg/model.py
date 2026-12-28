@@ -139,3 +139,52 @@ def fit(X_train: np.ndarray, y_train: np.ndarray, learning_rate: float = 0.1) ->
         scaler=scaler,
         max_learning_rate=max_stable_learning_rate(Z1),
     )
+
+
+@dataclass
+class MiniBatchResult:
+    theta: np.ndarray
+    epochs_seen: list[float]  # how many passes over the data had been made at each recorded loss
+    losses: list[float]  # training MSE on all rows, recorded about 10 times per pass
+    updates: int  # total number of steps taken
+
+
+def minibatch_gradient_descent(
+    X1: np.ndarray,
+    y: np.ndarray,
+    learning_rate: float = 0.05,
+    batch_size: int = 32,
+    epochs: int = 30,
+    *,
+    decay: float = 0.0,
+    seed: int = 0,
+) -> MiniBatchResult:
+    """Gradient descent that steps after every small batch of rows instead of after all of them.
+
+    Each pass (epoch) shuffles the rows and walks through them `batch_size` at a time. Each step uses
+    the gradient on that batch only: a noisy estimate of the full gradient, but far cheaper, so the
+    model takes many steps per pass. batch_size=1 is stochastic gradient descent; batch_size=len(y)
+    is ordinary (full-batch) gradient descent.
+
+    With a fixed learning rate the noise never goes away, so the answer keeps wobbling near the
+    optimum. decay > 0 shrinks the learning rate each pass, lr / (1 + decay * epoch), to let it settle.
+    """
+    n = len(y)
+    if not 1 <= batch_size <= n:
+        raise ValueError(f"batch_size must be between 1 and {n}")
+    rng = np.random.default_rng(seed)
+    theta = np.zeros(X1.shape[1])
+    batches = range(0, n, batch_size)
+    record_every = max(1, len(batches) // 10)
+    epochs_seen, losses, updates = [0.0], [mse(X1, y, theta)], 0
+    for epoch in range(epochs):
+        lr = learning_rate / (1 + decay * epoch)
+        order = rng.permutation(n)
+        for b, start in enumerate(batches, 1):
+            rows = order[start : start + batch_size]
+            theta = theta - lr * gradient(X1[rows], y[rows], theta)
+            updates += 1
+            if b % record_every == 0 or b == len(batches):
+                epochs_seen.append(epoch + b / len(batches))
+                losses.append(mse(X1, y, theta))
+    return MiniBatchResult(theta, epochs_seen, losses, updates)
