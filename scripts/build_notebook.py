@@ -73,6 +73,30 @@ cells = [
         "learning rates are safe but slow. Just above the limit of "
         "1/λmax, every step overshoots and the loss explodes."
     ),
+    md("## 3b. Mini-batch and stochastic gradient descent"),
+    code(
+        "from linreg.model import minibatch_gradient_descent, unscale\n\n"
+        "configs = [('full batch', len(train), 0.1, 0.0), ('mini-batch of 32', 32, 0.05, 0.0),\n"
+        "           ('stochastic (1 trip)', 1, 0.01, 0.0), ('stochastic, shrinking rate', 1, 0.01, 0.5)]\n"
+        "mb_runs = {}\n"
+        "for label, bs, lr, decay in configs:\n"
+        "    run = minibatch_gradient_descent(Z1, y[train], learning_rate=lr, batch_size=bs,\n"
+        "                                     epochs=30, decay=decay)\n"
+        "    mb_runs[label] = run\n"
+        "    b0, b1, b2 = unscale(run.theta, f.scaler)\n"
+        "    print(f'{label:27} {run.updates:7,} steps  '\n"
+        "          f'fare = ${b0:.2f} + ${b1:.2f}/mile + ${b2:.3f}/minute')\n"
+        "path = plots.minibatch_curves(mb_runs, best, ROOT / 'outputs' / 'plots' / 'minibatch.png')\n"
+        "display(Image(filename=str(path), width=820))"
+    ),
+    md(
+        "Mini-batches take many cheap steps per pass, so they reach the answer long before full batch "
+        "does, but they keep wobbling around it. One trip per step wobbles most, unless the learning "
+        "rate shrinks over time.\n\n"
+        "This runs on every trip, broken records included, and each $80-for-0-miles row jolts the small "
+        "batches when it comes up. That's why mini-batch lands further from the exact answer here than "
+        "in RESULTS.md, which uses real rides only."
+    ),
     md("## 4. Predicted vs actual"),
     code(
         "flagged = suspicious(trips)\n"

@@ -48,6 +48,45 @@ What it tells me:
   in tens of minutes. Without rescaling them both to the same range, no single learning rate would
   suit both, and the curve would crawl.
 
+## Full batch, mini-batch, or one trip at a time
+
+![Mini-batch](outputs/plots/minibatch.png)
+
+Ordinary gradient descent looks at all 5,081 training trips before taking a single step. That's
+accurate but expensive: on millions of rows, each step would take ages. Mini-batch gradient descent
+takes a step after every small batch of trips instead. Each step is a rougher guess at the right
+direction, but you get many more of them for the same amount of work. With a batch of one trip it's
+called stochastic gradient descent.
+
+I ran all of them for 30 passes over the training trips:
+
+| | steps taken | loss above the best, after 1 pass | after 30 passes | furthest coefficient from the exact answer |
+| --- | ---: | ---: | ---: | ---: |
+| full batch (all trips per step) | 30 | 160 | 0.24 | $0.39 |
+| mini-batch of 32 trips | 4,770 | 0.003 | 0.0008 | $0.02 |
+| one trip per step | 152,430 | 0.17 | 0.15 | $0.39 |
+| one trip per step, shrinking learning rate | 152,430 | 0.17 | 0.018 | $0.16 |
+
+(For scale, the best possible training loss is 7.05.)
+
+What it tells me:
+
+- **Many small steps beat a few big ones.** After a single pass over the data, mini-batch is already
+  practically at the answer: $2.44 + $2.12/mile + $0.285/minute, against the exact $2.42 + $2.13 +
+  $0.284. Full batch has taken one step by then, and after 30 passes it's still at $2.04 + $1.91 +
+  $0.35. It needs about 330 passes to settle.
+- **Small batches never quite stop.** Each step is based on a few trips, so the loss keeps jiggling
+  around the bottom instead of landing on it. With 32 trips per step the jiggle is tiny. With one
+  trip per step it's big: one weird fare (like the $68 miss in the training data) yanks the line
+  every time it comes up.
+- **Shrinking the learning rate settles it.** Cutting the step size a little each pass
+  (rate ÷ (1 + 0.5 × pass)) lets the one-trip version calm down, ending about 8 times closer to the
+  best loss than with a fixed rate.
+- **For this dataset, none of this beats the normal equation.** Three coefficients and 5,000 rows
+  are solved exactly in a millisecond. Mini-batch gradient descent matters when the data is too big
+  to fit in memory, or for models that have no formula to solve directly, like neural networks.
+  That's why it's the version most real training uses.
+
 ## The residuals
 
 A residual is the actual fare minus the predicted fare. Above zero, the model guessed too low.

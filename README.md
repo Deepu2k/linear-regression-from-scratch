@@ -33,12 +33,12 @@ It downloads the trips (and checks it's the exact file I used), fits everything,
 
 - `results.json`: coefficients, test scores, and the comparison with scikit-learn
 - `worst_errors.md`: the ten biggest misses, each with a likely reason
-- `plots/`: the loss curve, predicted vs actual, residuals, and the learning curve
+- `plots/`: the loss curve, mini-batch comparison, predicted vs actual, residuals, and the learning curve
 
 The notebook [`notebooks/walkthrough.ipynb`](notebooks/walkthrough.ipynb) goes through the same
 steps with the output showing.
 
-Tests (32, about two seconds):
+Tests (38, about three seconds):
 
 ```bash
 pytest
@@ -53,6 +53,8 @@ The model itself is in [`src/linreg/model.py`](src/linreg/model.py), under 150 l
   falls back to least squares.
 - **Gradient descent:** starts at zero and keeps stepping downhill on the mean squared error, on
   standardized features, until the loss stops improving or blows up.
+- **Mini-batch and stochastic gradient descent:** the same idea, but stepping after every small
+  batch of trips (or every single trip), with an optional shrinking learning rate.
 - **The learning-rate limit:** computed from the data (1 / largest eigenvalue of `XᵀX / n`), which
   predicts exactly where gradient descent starts to diverge.
 - **Back to real units:** coefficients learned on standardized features are converted back to
@@ -86,7 +88,9 @@ scikit-learn is only a development dependency, used to check my answer, never to
    and a straight line can't say "ignore distance here".
 4. **A rule does.** All 110 JFK–Manhattan trips cost exactly $52, so those get $52 and everything
    else gets the line. RMSE drops from $1.47 to $1.12, and the long-trip lean mostly goes away.
-5. **More data wouldn't help much.** The learning curve shows training and test error meeting at
+5. **Small batches get there faster.** After one pass over the data, mini-batch gradient descent
+   (32 trips per step) is within 2 cents of the exact answer; full batch needs about 330 passes.
+6. **More data wouldn't help much.** The learning curve shows training and test error meeting at
    around 50–100 trips. After that, the line has learned all three numbers can hold.
 
 The details, with charts, are in [RESULTS.md](RESULTS.md).
