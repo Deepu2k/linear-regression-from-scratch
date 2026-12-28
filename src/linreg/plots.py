@@ -140,3 +140,41 @@ def learning_curve_plot(points, path: Path) -> Path:
     fig.savefig(path)
     plt.close(fig)
     return path
+
+
+def _rolling_median(values: np.ndarray, window: int) -> np.ndarray:
+    half = window // 2
+    return np.array([np.median(values[max(0, i - half) : i + half + 1]) for i in range(len(values))])
+
+
+def minibatch_curves(runs: dict, best_loss: float, path: Path) -> Path:
+    """Two panels: batch size (full vs mini-batch), and shrinking the learning rate (stochastic).
+
+    `runs` maps the labels used in __main__.MB_CONFIGS to MiniBatchResult. Raw losses are drawn faint;
+    the bold line is a rolling median over one pass, so the trend shows through the noise.
+    """
+    panels = [
+        ("Bigger steps or more of them?", [("full batch", GREY), ("mini-batch of 32", BLUE)]),
+        ("One trip at a time: let the rate shrink", [("stochastic (1 trip)", ORANGE),
+                                                     ("stochastic, shrinking rate", "#16a34a")]),
+    ]  # fmt: skip
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), dpi=150, sharey=True)
+    for ax, (title, items) in zip(axes, panels, strict=True):
+        for label, color in items:
+            run = runs[label]
+            excess = np.maximum(np.array(run.losses) - best_loss, 1e-6)
+            per_pass = max(1, round((len(excess) - 1) / run.epochs_seen[-1]))
+            ax.plot(run.epochs_seen, excess, color=color, linewidth=0.6, alpha=0.3)
+            ax.plot(run.epochs_seen, _rolling_median(excess, per_pass), color=color, linewidth=2,
+                    label=f"{label}: {run.updates:,} steps")  # fmt: skip
+        ax.set_yscale("log")
+        ax.set_ylim(1e-4, 1e3)
+        ax.set_xlim(0, run.epochs_seen[-1])
+        ax.set_xlabel("passes over the training trips (epochs)", fontsize=8, color=MUTED)
+        ax.legend(fontsize=8, frameon=False, loc="upper right")
+        _style(ax, title, "Faint: every measurement. Bold: running median")
+    axes[0].set_ylabel("training MSE above the best possible (log)", fontsize=8, color=MUTED)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return path

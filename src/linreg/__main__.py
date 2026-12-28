@@ -21,12 +21,29 @@ from linreg.data import (
 from linreg.errors import suspicious, to_markdown, worst_errors
 from linreg.learning import learning_curve
 from linreg.metrics import summary
-from linreg.model import add_intercept, fit, gradient_descent, mse, normal_equation, predict
-from linreg.plots import learning_curve_plot, loss_curves, predicted_vs_actual, residuals
+from linreg.model import (
+    add_intercept,
+    fit,
+    gradient_descent,
+    minibatch_gradient_descent,
+    mse,
+    normal_equation,
+    predict,
+    unscale,
+)
+from linreg.plots import learning_curve_plot, loss_curves, minibatch_curves, predicted_vs_actual, residuals
 from linreg.rules import apply_flat_fare
 
 LEARNING_RATE = 0.1
 CURVE_SIZES = [3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000]
+MB_EPOCHS = 30
+# label, batch size (None = every trip), learning rate, decay
+MB_CONFIGS = [
+    ("full batch", None, 0.1, 0.0),
+    ("mini-batch of 32", 32, 0.05, 0.0),
+    ("stochastic (1 trip)", 1, 0.01, 0.0),
+    ("stochastic, shrinking rate", 1, 0.01, 0.5),
+]
 
 
 def _coefs(theta: np.ndarray, names: list[str]) -> dict[str, float]:
@@ -92,6 +109,37 @@ def main(argv: list[str] | None = None) -> dict:
     rates = [0.01, LEARNING_RATE, round(0.9 * limit, 2), round(1.05 * limit, 2)]
     runs = {lr: gradient_descent(Z1, y[clean_train], learning_rate=lr, max_epochs=5000) for lr in rates}
 
+    # Mini-batch and stochastic gradient descent on the same standardized training data.
+    mb_runs = {
+        label: minibatch_gradient_descent(
+            Z1,
+            y[clean_train],
+            learning_rate=lr,
+            batch_size=bs or len(clean_train),
+            epochs=MB_EPOCHS,
+            decay=decay,
+        )
+        for label, bs, lr, decay in MB_CONFIGS
+    }
+
+    def mb_summary(label: str, bs: int | None, lr: float, decay: float) -> dict:
+        run = mb_runs[label]
+        theta = unscale(run.theta, f2.scaler)
+        coef_gap = float(np.abs(theta - f2.theta_normal).max())
+        test_rmse = summary(y[clean_test], predict(X[clean_test], theta))["rmse"]
+        one_pass = run.losses[run.epochs_seen.index(1.0)]
+        return {
+            "batch_size": bs or len(clean_train),
+            "learning_rate": lr,
+            "decay": decay,
+            "steps": run.updates,
+            "excess_loss_after_1_pass": round(one_pass - best, 4),
+            "excess_loss_after_all_passes": round(run.losses[-1] - best, 4),
+            "coefficients": _coefs(theta, FEATURES),
+            "max_coefficient_difference_vs_normal_equation": round(coef_gap, 4),
+            "test_rmse_without_suspicious": round(test_rmse, 4),
+        }
+
     results = {
         "trips": len(trips),
         "removed_zero_duration": dropped,
@@ -128,6 +176,10 @@ def main(argv: list[str] | None = None) -> dict:
             "mean_residual_15_miles_plus": round(float(resid_rule[long_trips].mean()), 2),
         },
         "learning_curve": [p.as_dict() for p in curve],
+        "minibatch": {
+            "passes": MB_EPOCHS,
+            "runs": {label: mb_summary(label, bs, lr, decay) for label, bs, lr, decay in MB_CONFIGS},
+        },
         "experiment_jfk_flag": {
             "coefficients": _coefs(fj.theta_normal, FEATURES_WITH_JFK),
             "test_without_suspicious": _round(summary(y[clean_test], predj_clean)),
@@ -156,6 +208,7 @@ def main(argv: list[str] | None = None) -> dict:
     )
     residuals(trips.distance[clean_test], resid2, out / "plots" / "residuals.png")
     learning_curve_plot(curve, out / "plots" / "learning_curve.png")
+    minibatch_curves(mb_runs, best, out / "plots" / "minibatch.png")
 
     m1, m2 = results["model_all_trips"], results["model_without_suspicious"]
     b, per_mile, per_min = f2.theta_normal
@@ -164,7 +217,7 @@ def main(argv: list[str] | None = None) -> dict:
           f"${m2['test_without_suspicious']['rmse']:.2f} on real rides")  # fmt: skip
     rule_rmse = results["model_with_flat_fare_rule"]["test_without_suspicious"]["rmse"]
     print(f"with the JFK flat-fare rule: ${rule_rmse:.2f} on real rides")
-    print(f"wrote results.json, worst_errors.md and 4 plots to {out}")
+    print(f"wrote results.json, worst_errors.md and 5 plots to {out}")
     return results
 
 

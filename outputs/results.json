@@ -166,6 +166,71 @@
       "test_rmse": 1.1199
     }
   ],
+  "minibatch": {
+    "passes": 30,
+    "runs": {
+      "full batch": {
+        "batch_size": 5081,
+        "learning_rate": 0.1,
+        "decay": 0.0,
+        "steps": 30,
+        "excess_loss_after_1_pass": 160.2332,
+        "excess_loss_after_all_passes": 0.241,
+        "coefficients": {
+          "intercept": 2.0378,
+          "distance (miles)": 1.9132,
+          "duration (minutes)": 0.3549
+        },
+        "max_coefficient_difference_vs_normal_equation": 0.3863,
+        "test_rmse_without_suspicious": 1.3957
+      },
+      "mini-batch of 32": {
+        "batch_size": 32,
+        "learning_rate": 0.05,
+        "decay": 0.0,
+        "steps": 4770,
+        "excess_loss_after_1_pass": 0.0031,
+        "excess_loss_after_all_passes": 0.0008,
+        "coefficients": {
+          "intercept": 2.4422,
+          "distance (miles)": 2.1196,
+          "duration (minutes)": 0.2849
+        },
+        "max_coefficient_difference_vs_normal_equation": 0.0181,
+        "test_rmse_without_suspicious": 1.4598
+      },
+      "stochastic (1 trip)": {
+        "batch_size": 1,
+        "learning_rate": 0.01,
+        "decay": 0.0,
+        "steps": 152430,
+        "excess_loss_after_1_pass": 0.1732,
+        "excess_loss_after_all_passes": 0.1479,
+        "coefficients": {
+          "intercept": 2.0314,
+          "distance (miles)": 2.1915,
+          "duration (minutes)": 0.2979
+        },
+        "max_coefficient_difference_vs_normal_equation": 0.3927,
+        "test_rmse_without_suspicious": 1.6134
+      },
+      "stochastic, shrinking rate": {
+        "batch_size": 1,
+        "learning_rate": 0.01,
+        "decay": 0.5,
+        "steps": 152430,
+        "excess_loss_after_1_pass": 0.1732,
+        "excess_loss_after_all_passes": 0.0184,
+        "coefficients": {
+          "intercept": 2.2675,
+          "distance (miles)": 2.1403,
+          "duration (minutes)": 0.2924
+        },
+        "max_coefficient_difference_vs_normal_equation": 0.1566,
+        "test_rmse_without_suspicious": 1.5036
+      }
+    }
+  },
   "experiment_jfk_flag": {
     "coefficients": {
       "intercept": 2.385,
